@@ -1,27 +1,22 @@
-"""make.fun cold email subject line entry: writes /output/entry.txt."""
+"""Writes the cold email subject line to entry.txt."""
 
-import os
-from pathlib import Path
+from os import environ
+import pathlib
 
-SAYING = (
-    "[Company]'s [process]: [current time] or [target time]? Example: Acme's "
-    "invoice approval: 4 days or 20 minutes?"
-)
+LINE = "[Company]'s [process]: [current time] or [target time]? Example: Acme's invoice approval: 4 days or 20 minutes?"
 
 
-def target_dir() -> Path:
-    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if not chosen:
-        chosen = "/output" if Path("/output").is_dir() else str(Path(__file__).with_name("output"))
-    return Path(chosen)
+def destination():
+    root = environ.get("MAKEFUN_OUTPUT_DIR")
+    folder = pathlib.Path(root) if root else pathlib.Path(__file__).resolve().parent / "output"
+    return folder / "entry.txt"
 
 
-def render() -> str:
-    """Return the exact UTF-8 text the grader expects."""
-    return SAYING + "\n"
+def main():
+    target = destination()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(LINE + "\n", encoding="utf-8", newline="\n")
 
 
-if __name__ == "__main__":
-    out = target_dir()
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "entry.txt").write_text(render(), encoding="utf-8", newline="\n")
+if __name__ == '__main__':
+    main()
